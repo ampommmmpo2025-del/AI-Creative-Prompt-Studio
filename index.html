@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Creative Prompt Studio</title>
+<style>
+:root{--bg:#0b0f14;--panel:#131b24;--line:#263746;--cyan:#00d9f5;--text:#edf5f8;--muted:#9aabb7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#12303b 0,transparent 34%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+.wrap{max-width:980px;margin:36px auto;padding:18px}.head{text-align:center;margin-bottom:26px}.logo{color:var(--cyan);font-weight:800;letter-spacing:1px;font-size:13px}.head h1{font-size:clamp(25px,5vw,39px);margin:8px 0}.head p{color:var(--muted);margin:0}
+.card{background:rgba(19,27,36,.94);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #0005}
+label{display:block;font-weight:700;margin:12px 0 6px}textarea,select,input{width:100%;border:1px solid #344a5a;border-radius:10px;background:#0d141b;color:var(--text);padding:13px;font:inherit;outline:none}textarea:focus,select:focus{border-color:var(--cyan)}textarea{min-height:130px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--cyan);color:#00141a}button.secondary{background:#243441;color:var(--text);border:1px solid #3a5262}.outputs{display:grid;grid-template-columns:1fr;gap:14px}.outhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.outhead h3{margin:0;color:var(--cyan)}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:auto;text-align:start;background:#080d12;border:1px solid #263746;border-radius:10px;padding:14px;min-height:90px;font:13px/1.8 ui-monospace,Consolas,monospace;color:#d9edf3}.small{color:var(--muted);font-size:13px}.notice{border-right:3px solid var(--cyan);padding:9px 13px;background:#10232b;color:#c9e8ef;border-radius:8px}.footer{text-align:center;color:var(--muted);font-size:12px;margin:25px 0}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:16px}.wrap{margin:12px auto;padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+<div class="logo">OPEN-SOURCE CREATIVE TOOL</div>
+<h1>استودیو هوشمند پرامپت و کدنویسی</h1>
+<p>شرح ایده‌ات را وارد کن و آن را در قالب فارسی، انگلیسی و JSON سازمان‌دهی کن.</p>
+</header>
+
+<section class="card">
+<div class="notice">این نسخه، ابزار ساخت و قالب‌بندی پرامپت است. برای تولید خودکار متن انگلیسیِ ترجمه‌شده یا نوشتن کد واقعی توسط هوش مصنوعی، در نسخه‌های بعدی باید یک مدل هوش مصنوعی از طریق API به آن متصل شود.</div>
+<label for="mode">نوع درخواست</label>
+<select id="mode">
+<option value="prompt">ساخت پرامپت برای تصویر، ویدئو یا کار خلاقانه</option>
+<option value="code">طراحی و کدنویسی نرم‌افزار</option>
+</select>
+<div class="grid">
+<div>
+<label for="fa">شرح کار به فارسی *</label>
+<textarea id="fa" placeholder="مثلاً: یک ویدئوی سینمایی ۱۰ ثانیه‌ای از یک خیابان بارانی در پاییز بساز..."></textarea>
+</div>
+<div>
+<label for="en">شرح کار به انگلیسی (اختیاری)</label>
+<textarea id="en" placeholder="Describe the task in English. You can leave this blank."></textarea>
+</div>
+</div>
+<div class="grid">
+<div>
+<label for="platform">ابزار یا پلتفرم مقصد</label>
+<input id="platform" placeholder="مثلاً: Kling, Runway, Python, HTML">
+</div>
+<div>
+<label for="style">سبک یا محدودیت‌ها</label>
+<input id="style" placeholder="مثلاً: فوتورئال، بدون تغییر چهره، واکنش‌گرا">
+</div>
+</div>
+<div class="actions">
+<button onclick="generate()">ساخت خروجی‌ها</button>
+<button class="secondary" onclick="clearAll()">پاک کردن</button>
+</div>
+</section>
+
+<section class="card">
+<h2 style="margin-top:0">خروجی‌ها</h2>
+<div class="outputs">
+<div><div class="outhead"><h3>۱. نسخه فارسی</h3><button class="secondary" onclick="copyText('outFa')">کپی</button></div><pre id="outFa">پس از وارد کردن توضیحات، روی «ساخت خروجی‌ها» بزنید.</pre></div>
+<div><div class="outhead"><h3>۲. نسخه انگلیسی</h3><button class="secondary" onclick="copyText('outEn')">کپی</button></div><pre id="outEn">English output will appear here.</pre></div>
+<div><div class="outhead"><h3>۳. خروجی JSON</h3><button class="secondary" onclick="copyText('outJson')">کپی</button></div><pre id="outJson">{ }</pre></div>
+</div>
+<p class="small">توجه: اگر شرح انگلیسی را خالی بگذاری، خروجی انگلیسی شامل دستورالعمل انگلیسی و متن فارسیِ ورودی خواهد بود؛ این ابزار بدون اتصال به مدل هوش مصنوعی ترجمه یا تولید محتوای هوشمند انجام نمی‌دهد.</p>
+</section>
+<div class="footer">AI Creative Prompt Studio · Open-source starter project</div>
+</div>
+<script>
+function values(){return {mode:document.getElementById('mode').value,fa:document.getElementById('fa').value.trim(),en:document.getElementById('en').value.trim(),platform:document.getElementById('platform').value.trim(),style:document.getElementById('style').value.trim()}}
+function generate(){
+ const v=values(); if(!v.fa){alert('لطفاً شرح کار را به فارسی وارد کنید.');return}
+ const kind=v.mode==='code'?'درخواست طراحی و کدنویسی':'درخواست ساخت پرامپت خلاقانه';
+ const fa=`${kind}\n\nشرح کار:\n${v.fa}\n\nابزار یا پلتفرم مقصد: ${v.platform||'مشخص نشده'}\nسبک و محدودیت‌ها: ${v.style||'در صورت نیاز، پیشنهاد مناسب ارائه شود'}\n\nلطفاً ابتدا هدف کار را دقیق تحلیل کن، ابهام‌ها را مشخص کن و سپس خروجی منظم، کامل و قابل استفاده ارائه بده.`;
+ const en=`Task type: ${v.mode==='code'?'Software design and coding request':'Creative prompt-writing request'}\n\nTask description:\n${v.en||'[Persian source description — translate and interpret accurately before proceeding]: '+v.fa}\n\nTarget tool/platform: ${v.platform||'Not specified'}\nStyle and constraints: ${v.style||'Suggest suitable defaults where necessary'}\n\nFirst analyze the goal, identify ambiguities, and then provide a clear, complete, usable result. Do not invent missing requirements.`;
+ const obj={project:"AI Creative Prompt Studio",request_type:v.mode==="code"?"coding":"creative_prompt",description_fa:v.fa,description_en:v.en||null,target_platform:v.platform||null,style_and_constraints:v.style||null,output_requirements:{persian:"نسخه کامل و روان فارسی",english:"Clear English version; translate the Persian description if no English description is supplied",json:"Valid structured JSON"},instruction:"ابتدا هدف را تحلیل کن؛ اطلاعات ناموجود را جعل نکن؛ خروجی دقیق و قابل استفاده ارائه بده."};
+ document.getElementById('outFa').textContent=fa;
+ document.getElementById('outEn').textContent=en;
+ document.getElementById('outJson').textContent=JSON.stringify(obj,null,2);
+}
+function copyText(id){const t=document.getElementById(id).textContent;navigator.clipboard.writeText(t).then(()=>alert('کپی شد.')).catch(()=>alert('امکان کپی خودکار وجود ندارد؛ متن را انتخاب و کپی کنید.'))}
+function clearAll(){['fa','en','platform','style'].forEach(id=>document.getElementById(id).value='');document.getElementById('outFa').textContent='';document.getElementById('outEn').textContent='';document.getElementById('outJson').textContent='{ }'}
+</script>
+</body></html>
